@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Due — say what's happening, find out what you're owed</title>
+<meta name="description" content="Due reads one paragraph about an Indian household and works out which central welfare schemes it qualifies for, the rule behind each verdict, and the papers to carry.">
+<meta name="theme-color" content="#F5F0E6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171923'/%3E%3Cpath d='M8 17.5l5 5L24 10' stroke='%23E2791B' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="masthead">
+  <a class="brand" href="./">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><path d="M6 17.5l6 6L26 9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    <span class="wordmark">Due<span class="wordmark-dot">.</span></span>
+  </a>
+  <nav class="masthead-nav">
+    <a href="#bench">Check a household</a>
+    <a href="#schemes">The twelve</a>
+    <a href="#limits">Limits</a>
+  </nav>
+  <div class="datestamp"><span class="dot" aria-hidden="true"></span>Scheme rules checked 27 Dec 2026</div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Say what's happening.<br><em>Find out what you're owed.</em></h1>
+    <p class="lede">
+      A household in India leaves an estimated <strong>₹1–2 lakh crore</strong> of welfare unclaimed every year — not because the schemes don't exist, but because nobody told them which one applied.
+      Write one paragraph the way you'd say it out loud. Due works out the rest: a verdict for each scheme, the exact rule behind it, and the papers to carry.
+    </p>
+    <p class="lede-sub">Twelve central schemes · English, Hindi or Hinglish · nothing you type leaves your browser except one paragraph sent to a free model to be read.</p>
+  </section>
+
+  <section class="bench" id="bench">
+    <div class="panel input-panel">
+      <div class="panel-head">
+        <span class="step">1</span>
+        <h2>Your household, in your own words</h2>
+        <span class="lang-hint">English · हिंदी · Hinglish</span>
+      </div>
+      <label class="sr-only" for="story">Describe your household</label>
+      <textarea id="story" spellcheck="false" placeholder="For example: I am 41, my husband died two years ago, we live in a village in Bihar, we have two acres of land, my daughter is 8 and my son is 11, and we have no gas connection…"></textarea>
+      <div class="persona-row">
+        <span class="persona-label">Or start from a real household:</span>
+        <div class="chips" id="personas"></div>
+      </div>
+      <div class="input-foot">
+        <button id="find" class="primary">Find what we're owed<span class="arrow" aria-hidden="true">→</span></button>
+        <span class="reader-note" id="readerNote" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="panel output-panel" id="output" aria-live="polite">
+      <div class="empty-state">
+        <div class="empty-stamp">Nothing yet</div>
+        <p>Your verdicts, the rules behind them and a printable checklist will appear here.</p>
+        <p class="empty-small">Every rule is traced to the scheme's own published criteria. Sources are linked on each card.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="schemes">
+    <h2 class="band-title">The twelve schemes in the box</h2>
+    <p class="band-sub">Chosen because each one has published, checkable eligibility criteria and a benefit that is real money, food, housing or cover. Anything I could not verify, I left out.</p>
+    <div class="scheme-grid" id="schemeGrid"></div>
+  </section>
+
+  <section class="band limits" id="limits">
+    <h2 class="band-title">What this does not know</h2>
+    <div class="limits-grid">
+      <div>
+        <h3>The tool reads, it does not decide</h3>
+        <p>Eligibility for most of these schemes is decided at an office, against a government list — SECC 2011, Awaas+, a state poverty list. Due tells you where to go and what to bring. It cannot enrol you, and no verdict here is an approval.</p>
+        <h3>Where the model can be wrong</h3>
+        <p>A language model turns your paragraph into a profile. It can misread a number, miss a child, or take "we farm a little" for land you do not own. That is why every fact it extracts is shown back to you with the phrase it came from, and why you can correct any of it before you act.</p>
+        <h3>Where the rules are thinner than they look</h3>
+        <p>BPL status is inferred from a ration card or an income under ₹1 lakh. That is a proxy, not the official test. State top-ups on pensions vary by state and are not counted. Land in bigha is converted at 0.4 acre, which is right for Bihar and wrong elsewhere.</p>
+      </div>
+      <div>
+        <h3>Who this could fail</h3>
+        <p>People who write in a language or dialect the model handles poorly, people with no smartphone, people whose household does not fit one profile — a migrant, a split family, someone caring for a parent in another state. It also assumes the paragraph is written by or for the person who will claim, and that they can reach a Common Service Centre or a panchayat office.</p>
+        <h3>Privacy</h3>
+        <p>Nothing is stored, there is no account and no analytics. The paragraph goes to a free public model endpoint to be read, and comes back as a profile. If that endpoint is slow or down, a keyword reader inside the page takes over and says so, and the page keeps working with no network at all.</p>
+        <h3>What a person should still do</h3>
+        <p>Take the checklist to the panchayat or the Common Service Centre and ask them to check it against their list. If a scheme here says you qualify and the office says no, the office is right. Scheme rules change; the date on every card is the date these were checked.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <div>
+      <strong>Due</strong> — built for AI for Humanity, December 2026. Not affiliated with any government.
+    </div>
+    <div class="colophon-links">
+      <a href="https://github.com/GarvitOfficial/Due" rel="noopener">Source</a>
+      <a href="https://ai-for-humanity.devpost.com/" rel="noopener">The event</a>
+    </div>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script src="rules.js"></script>
+<script src="extract.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
