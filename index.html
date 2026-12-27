@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DueCheck — say what's happening, find out what you are due</title>
+<title>DueCheck, say what's happening, find out what you are due</title>
 <meta name="description" content="DueCheck reads one paragraph about an Indian household and works out which central welfare schemes it qualifies for, the rule behind each verdict, and the papers to carry.">
 <meta name="theme-color" content="#F5F0E6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,6 +24,8 @@
   </a>
   <nav class="masthead-nav">
     <a href="#bench">Check a household</a>
+    <a href="#how">How it works</a>
+    <a href="#evidence">Evidence</a>
     <a href="#schemes">The twelve</a>
     <a href="#limits">Limits</a>
   </nav>
@@ -67,6 +69,69 @@
     </div>
   </section>
 
+  <section class="band how" id="how">
+    <h2 class="band-title">How it works</h2>
+    <p class="band-sub">Three steps, and only the first one involves a model. Everything that decides money runs in a rules engine you can read.</p>
+    <ol class="steps">
+      <li>
+        <span class="step-n">01</span>
+        <h3>Read the paragraph</h3>
+        <p>The model turns what you wrote into a household profile: age, widowhood, land, income, children, gas, house, cards. Every fact keeps the exact phrase it came from, and every fact can be corrected before anything is decided.</p>
+        <p class="step-art"><span class="art-key">age</span> 41 <span class="art-src">from "I am Sunita Devi, 41"</span></p>
+      </li>
+      <li>
+        <span class="step-n">02</span>
+        <h3>Apply the rules</h3>
+        <p>32 conditions across 12 schemes, each restated from the scheme's own published criteria, each carrying its source. The engine is deterministic: same profile, same verdicts, every time, with the rule that fired shown on the card.</p>
+        <p class="step-art"><span class="art-key">IGNWPS</span> widowed · 40&ndash;79 · below poverty line <span class="art-src">3 of 3 &rarr; qualify</span></p>
+      </li>
+      <li>
+        <span class="step-n">03</span>
+        <h3>Answer and carry</h3>
+        <p>Where something that matters is missing, the page asks only the two or three questions that would change a verdict, then recomputes. What is left is a printable list of papers, deduplicated across every scheme that applies.</p>
+        <p class="step-art"><span class="art-key">Next</span> Is the family on the BPL list? <span class="art-src">settles 4 schemes</span></p>
+      </li>
+    </ol>
+    <p class="how-note">If the model endpoint is slow, rate-limited or unreachable, a keyword reader inside the page takes over and the interface says which reader answered. The verdicts do not change, because they were never the model's to make. The page works with no network at all.</p>
+  </section>
+
+  <section class="band" id="evidence">
+    <h2 class="band-title">Evidence, not assertion</h2>
+    <p class="band-sub">Ten household paragraphs written the way people write: Hinglish, Devanagari, a monthly wage, a birth year instead of an age, bigha instead of acres, and one deliberate negation. Two readers, the same test, field by field.</p>
+    <div class="evidence">
+      <div>
+        <table class="ev-table">
+          <caption>Field-level accuracy, 6 held-out paragraphs that completed (54 fields)</caption>
+          <thead><tr><th>Field</th><th class="num">Keyword reader</th><th class="num">Model</th></tr></thead>
+          <tbody>
+            <tr><td>Age</td><td class="num">5/6</td><td class="num better">6/6</td></tr>
+            <tr><td>Marital status</td><td class="num">5/6</td><td class="num better">6/6</td></tr>
+            <tr><td>Rural or urban</td><td class="num">6/6</td><td class="num">6/6</td></tr>
+            <tr><td>State</td><td class="num">5/6</td><td class="num better">6/6</td></tr>
+            <tr><td>Land, in acres</td><td class="num">5/6</td><td class="num">4/6</td></tr>
+            <tr><td>Income</td><td class="num">6/6</td><td class="num">6/6</td></tr>
+            <tr><td>Caste category</td><td class="num">6/6</td><td class="num">6/6</td></tr>
+            <tr><td>Gas connection</td><td class="num">6/6</td><td class="num">6/6</td></tr>
+            <tr><td>Children, count</td><td class="num">4/6</td><td class="num better">5/6</td></tr>
+            <tr class="total"><td>All fields</td><td class="num">48/54 &middot; 88.9%</td><td class="num">51/54 &middot; 94.4%</td></tr>
+          </tbody>
+        </table>
+        <p class="ev-note">Four of the ten paragraphs are excluded: the free model endpoint answered with an HTTP error on every one of five retries, and a number that could not be measured is not reported. The keyword reader's column is the same component that serves as the offline fallback, so this is a comparison against a real baseline, not a straw man.</p>
+      </div>
+      <div class="ev-side">
+        <h3>What the difference actually is</h3>
+        <p>The model fixed four of the six errors the keyword reader made on these paragraphs, and introduced one of its own.</p>
+        <ul>
+          <li>Fixed: an age written as <em>"I am Sunita Devi, 41"</em> and a nine-year-old's class number read as an age.</li>
+          <li>Fixed: a widow whose husband <em>"passed away"</em>, a village written as a <em>hamlet</em>, a state written as <em>UP</em>.</li>
+          <li>Fixed: two children introduced as <em>"my sister"</em> and <em>"I"</em> rather than as numbers.</li>
+          <li>Introduced: it left land empty where the paragraph said the family had lost its plot. That is the safer error for a benefits tool and it is still an error, and it is why land has a follow-up question rather than a guess.</li>
+        </ul>
+        <p>Each miss is a scheme silently dropped: a widow pension, a scholarship, a gas connection. That is the argument for a model in this one job, and the argument for keeping it away from the rules.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="band" id="schemes">
     <h2 class="band-title">The twelve schemes in the box</h2>
     <p class="band-sub">Chosen because each one has published, checkable eligibility criteria and a benefit that is real money, food, housing or cover. Anything I could not verify, I left out.</p>
@@ -78,7 +143,7 @@
     <div class="limits-grid">
       <div>
         <h3>The tool reads, it does not decide</h3>
-        <p>Eligibility for most of these schemes is decided at an office, against a government list — SECC 2011, Awaas+, a state poverty list. DueCheck tells you where to go and what to bring. It cannot enrol you, and no verdict here is an approval.</p>
+        <p>Eligibility for most of these schemes is decided at an office, against a government list, SECC 2011, Awaas+, a state poverty list. DueCheck tells you where to go and what to bring. It cannot enrol you, and no verdict here is an approval.</p>
         <h3>Where the model can be wrong</h3>
         <p>A language model turns your paragraph into a profile. It can misread a number, miss a child, or take "we farm a little" for land you do not own. That is why every fact it extracts is shown back to you with the phrase it came from, and why you can correct any of it before you act.</p>
         <h3>Where the rules are thinner than they look</h3>
@@ -86,7 +151,7 @@
       </div>
       <div>
         <h3>Who this could fail</h3>
-        <p>People who write in a language or dialect the model handles poorly, people with no smartphone, people whose household does not fit one profile — a migrant, a split family, someone caring for a parent in another state. It also assumes the paragraph is written by or for the person who will claim, and that they can reach a Common Service Centre or a panchayat office.</p>
+        <p>People who write in a language or dialect the model handles poorly, people with no smartphone, people whose household does not fit one profile, a migrant, a split family, someone caring for a parent in another state. It also assumes the paragraph is written by or for the person who will claim, and that they can reach a Common Service Centre or a panchayat office.</p>
         <h3>Privacy</h3>
         <p>Nothing is stored, there is no account and no analytics. The paragraph goes to a free public model endpoint to be read, and comes back as a profile. If that endpoint is slow or down, a keyword reader inside the page takes over and says so, and the page keeps working with no network at all.</p>
         <h3>What a person should still do</h3>
@@ -97,7 +162,7 @@
 
   <footer class="colophon">
     <div>
-      <strong>DueCheck</strong> — built for AI for Humanity, December 2026. Not affiliated with any government.
+      <strong>DueCheck</strong>, built for AI for Humanity, December 2026. Not affiliated with any government.
     </div>
     <div class="colophon-links">
       <a href="https://github.com/GarvitOfficial/DueCheck" rel="noopener">Source</a>
