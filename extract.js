@@ -1,21 +1,4 @@
-/*  Due — reading the paragraph
- *  ------------------------------------------------------------------
- *  Two readers, same output shape.
- *
- *  1. `model()` sends the paragraph to a small language model and asks
- *     for a strict JSON profile. This is the reader that handles the way
- *     people actually write: "pati nahi rahe", "do bachche", "char
- *     mahine ki garbhvati", a sentence that wanders.
- *
- *  2. `offline()` is a keyword reader. It is the fallback when the model
- *     is slow, rate-limited or unreachable, and it is also the baseline
- *     the model is measured against in eval/. It never fails, because a
- *     benefits tool that dies on a bad network is not a benefits tool.
- *
- *  Both return { profile, evidence, reader }. `reader` is shown in the
- *  interface, so nobody has to guess which one answered them.
- *  ------------------------------------------------------------------ */
-
+/* Two readers, same output shape. The keyword one is the fallback and the baseline in eval/. */
 var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {}) : (global.YOGYA = global.YOGYA || {}));
 
 YOGYA.EXTRACT = (function () {
@@ -72,7 +55,14 @@ YOGYA.EXTRACT = (function () {
     /* age */
     var age = firstMatch(low, /(\d{1,2})\s*(?:years?|yrs?|saal|sal|वर्ष|साल)/);
     if (!age) age = firstMatch(low, /(?:aged?|umar|umr)\D{0,12}(\d{1,2})/);
-    if (!age) age = firstMatch(low, /(?:i am|i'm|main|mera naam|मैं|मेरा नाम)[^.।]{0,28}?(\d{1,2})\b/);
+    if (!age) {
+      var amAge = firstMatch(low, /(?:i am|i'm|main|mera naam|मैं|मेरा नाम)[^.।]{0,28}?(\d{1,2})\b/);
+      if (amAge && !/class|standard|grade|कक्षा/.test(amAge.m[0])) age = amAge;
+    }
+    if (!age) {
+      var born = firstMatch(low, /born in (19\d{2}|20\d{2})/);
+      if (born) { var yr = 2026 - num(born.m[1]); if (yr > 0 && yr < 110) { p.age = yr; ev.age = sliceAround(text, born.m.index, 24) + ' (age from birth year)'; } }
+    }
     if (!age) age = firstMatch(low, /\b(\d{1,2})\s*(?:वर्षीय|वर्ष की|साल की)/);
     if (age) { p.age = num(age.m[1]); ev.age = sliceAround(text, age.m.index, 26); }
 
@@ -82,7 +72,7 @@ YOGYA.EXTRACT = (function () {
     }
 
     /* widowhood before gender: it decides gender */
-    var widow = firstMatch(low, /widow|widowed|vidhwa|husband (?:died|passed away|is no more|expired)|pati (?:nahi|nahin|ki maut|guzar)|पति की मृत्यु|पति नहीं रहे|विधवा|हसबैंड गुजर/);
+    var widow = firstMatch(low, /widow|widowed|vidhwa|passed away|husband (?:died|is no more|expired)|pati (?:nahi|nahin|ki maut|guzar)|पति की मृत्यु|पति नहीं रहे|विधवा|हसबैंड गुजर/);
     if (widow && !negated(low, widow.index)) { p.marital_status = 'widowed'; ev.marital_status = sliceAround(text, widow.index, 34); }
     else if (/(married|shaadi|shadi|विवाहित|शादी)/.test(low) && !/unmarried|अविवाहित/.test(low)) { p.marital_status = 'married'; }
 
@@ -93,7 +83,7 @@ YOGYA.EXTRACT = (function () {
     if (p.gender) ev.gender = p.gender === 'female' ? 'she / woman / mother' : 'he / man / father';
 
     /* area */
-    if (/(village|gaon|rural|gram panchayat|गांव|गाँव|ग्राम)/.test(low)) { p.area = 'rural'; ev.area = 'village'; }
+    if (/(village|hamlet|gaon|rural|gram panchayat|गांव|गाँव|ग्राम)/.test(low)) { p.area = 'rural'; ev.area = 'village'; }
     else if (/(city|shehar|urban|slum|basti|mohalla|town|शहर|बस्ती|मोहल्ला)/.test(low)) { p.area = 'urban'; ev.area = 'city / basti'; }
 
     /* land */
@@ -105,7 +95,8 @@ YOGYA.EXTRACT = (function () {
       else {
         var hect = firstMatch(low, /(\d+(?:\.\d+)?)\s*(?:hectares?|hectare)/);
         if (hect) { p.land_acres = +(num(hect.m[1]) * 2.471).toFixed(2); ev.land_acres = sliceAround(text, hect.m.index, 24) + ' (hectares)'; }
-        else if (/(landless|no land|जमीन नहीं|ज़मीन नहीं)/.test(low)) { p.land_acres = 0; ev.land_acres = 'no land'; }
+        else if (/(landless|no land|lost our (?:own )?(?:plot|land)|जमीन नहीं|ज़मीन नहीं)/.test(low)) { p.land_acres = 0; ev.land_acres = 'no land of their own'; }
+        else if (/(?:an?|one)\s+acre/.test(low)) { p.land_acres = 1; ev.land_acres = 'about an acre'; }
       }
     }
 
@@ -123,7 +114,11 @@ YOGYA.EXTRACT = (function () {
     }
     if (inc === null) {
       var bare = firstMatch(low, /(?:^|[^\d])([1-9][\d,]{3,8})(?!\d)/);
-      if (bare) { inc = num(bare.m[1]); ev.income_annual = sliceAround(text, bare.m.index, 30); }
+      if (bare) {
+        var bn = num(bare.m[1]);
+        var looksLikeYear = bn >= 1900 && bn <= 2035;
+        if (!looksLikeYear) { inc = bn; ev.income_annual = sliceAround(text, bare.m.index, 30); }
+      }
     }
     if (inc !== null) {
       if (/(per month|a month|monthly|mahine|महीने|माह)/.test(low) && inc < 60000) inc = inc * 12;
@@ -170,7 +165,7 @@ YOGYA.EXTRACT = (function () {
     else if (/(gave birth|delivered|नवजात|बच्चा हुआ)/.test(low)) { p.expecting = true; ev.expecting = 'recent birth'; }
 
     /* lpg */
-    var lpg = firstMatch(low, /(lpg|gas connection|गैस कनेक्शन|गैस)/);
+    var lpg = firstMatch(low, /(lpg|gas connection|\bgas\b|गैस)/);
     if (lpg) {
       var forward = text.slice(lpg.index, lpg.index + 26);
       var isNeg = negated(low, lpg.index) || /नहीं|नही|nahi|nahin/.test(forward);

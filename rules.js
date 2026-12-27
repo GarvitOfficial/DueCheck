@@ -1,13 +1,4 @@
-/*  Due — the rules engine
- *  ------------------------------------------------------------------
- *  This file is deliberately boring. It has no model in it, no network
- *  call, and no randomness. Given the same household profile it returns
- *  the same verdicts, every time, and it can show you the exact rule
- *  behind each one. The language model's only job is turning a person's
- *  paragraph into the profile below; everything that decides money is
- *  decided here, in the open.
- *  ------------------------------------------------------------------ */
-
+/* Deterministic on purpose: same profile, same verdicts, and every verdict can show the rule it fired. */
 var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {}) : (global.YOGYA = global.YOGYA || {}));
 
 YOGYA.RULES = (function () {
@@ -81,7 +72,7 @@ YOGYA.RULES = (function () {
   /* Turns a failed rule into the sentence a person would say to themselves. */
   function consequence(rule, p) {
     var v = p[rule.field];
-    if (rule.any) return 'One of these has to be true: ' + rule.any.map(function (r) { return r.text; }).join(' — or — ');
+    if (rule.any) return 'One of these has to be true: ' + rule.any.map(function (r) { return r.text; }).join(', or, ');
     if (rule.field === 'age' && isNum(v)) {
       if (rule.op === 'gte') return 'This opens when you turn ' + rule.value + ', which is ' + Math.ceil(rule.value - v) + ' year' + (Math.ceil(rule.value - v) === 1 ? '' : 's') + ' from now.';
       if (rule.op === 'lte') return 'This one closes at ' + rule.value + '. You are ' + v + '.';

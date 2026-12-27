@@ -1,16 +1,3 @@
-/*  Due — scheme data
- *  ------------------------------------------------------------------
- *  Twelve central schemes. Every rule below is a restatement of the
- *  scheme's own published eligibility criteria, and every card in the
- *  app links back to the source it came from. Verified 27 Dec 2026.
- *
- *  Where a scheme's real gate is a government list (SECC 2011, Awaas+,
- *  a state poverty list) rather than a number a person can self-report,
- *  the scheme is marked confidence: 'check' and the card says "likely",
- *  never "you qualify". A benefits tool that invents certainty is worse
- *  than no tool at all.
- *  ------------------------------------------------------------------ */
-
 var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {}) : (global.YOGYA = global.YOGYA || {}));
 
 YOGYA.SCHEMES = [
@@ -112,7 +99,7 @@ YOGYA.SCHEMES = [
   {
     id: 'nfsa',
     name: 'Ration card (NFSA)',
-    full: 'National Food Security Act — priority household ration card',
+    full: 'National Food Security Act, priority household ration card',
     ministry: 'Department of Food & Public Distribution',
     benefit: '5 kg of grain per person per month at Rs 3 a kilo for rice and Rs 2 for wheat. Antyodaya households get 35 kg a month.',
     source: { label: 'nfsa.gov.in', url: 'https://nfsa.gov.in/portal/about_nfsa' },
@@ -145,7 +132,7 @@ YOGYA.SCHEMES = [
   {
     id: 'pmayg',
     name: 'Housing (PMAY-Gramin)',
-    full: 'Pradhan Mantri Awaas Yojana — Gramin',
+    full: 'Pradhan Mantri Awaas Yojana, Gramin',
     ministry: 'Ministry of Rural Development',
     benefit: 'Rs 1.20 lakh towards building a pucca house (Rs 1.30 lakh in hill and north-eastern states), paid in instalments as the work progresses. Plus a toilet and a gas connection.',
     source: { label: 'dord.gov.in', url: 'https://dord.gov.in/offerings/schemes-and-services/details/pradhan-mantri-awaas-yojana-gramin-pmay-g-gM3cTNtQWa' },
