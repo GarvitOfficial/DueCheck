@@ -1,0 +1,8 @@
+[
+{"id":"e1","profile":{"age":38,"area":"rural","children":[{"age":null,"gender":null},{"age":null,"gender":null}],"gender":"female","has_lpg":false,"has_ration_card":true,"house_type":"kutcha","marital_status":"widowed","occupation":"labourer","state":"Bihar"}},
+{"id":"e2","profile":{"age":45,"area":"rural","children":[{"age":null,"gender":null},{"age":null,"gender":null},{"age":null,"gender":null}],"gender":"female","has_lpg":false,"has_ration_card":true,"house_type":"kutcha","marital_status":"widowed","occupation":"labourer","state":"Uttar Pradesh"}},
+{"id":"e3","profile":{"age":33,"area":"urban","children":[{"age":null,"gender":null},{"age":null,"gender":null}],"gender":"female","has_lpg":false,"marital_status":"married"}},
+{"id":"e6","profile":{"age":29,"area":"rural","caste":"st","children":[{"age":4,"gender":"female"}],"gender":"female","has_lpg":false,"house_type":"kutcha","land_acres":1.5,"marital_status":"married","occupation":"farmer","state":"Odisha"}},
+{"id":"e9","profile":{"area":"rural","children":[],"gender":"female","has_lpg":false,"has_ration_card":false,"house_type":"kutcha","land_acres":1,"marital_status":"widowed","state":"Rajasthan"}},
+{"id":"e10","profile":{"age":30,"area":"rural","children":[{"age":6,"gender":null},{"age":8,"gender":null}],"gender":"female","has_lpg":true,"has_ration_card":false,"marital_status":"married","state":"Assam"}}
+]
