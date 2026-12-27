@@ -1,21 +1,21 @@
 # DueCheck
 
-**[Live demo](https://garvitbhardwaj.dev/DueCheck/)** · [Devpost](https://devpost.com/software/duecheck)
+Type one paragraph about your household and it names the welfare schemes you are owed among twelve Indian programmes, the exact rule behind each verdict, and the papers to carry, with every verdict decided by a rules engine rather than a model. **[Live demo →](https://garvitbhardwaj.dev/DueCheck/)** · [Devpost](https://devpost.com/software/duecheck)
+
+Built for AI for Humanity, submitted 27 December 2026.
 
 [![live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://garvitbhardwaj.dev/DueCheck/)
 ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 ![build](https://img.shields.io/badge/build-none-brightgreen)
 ![licence](https://img.shields.io/badge/licence-MIT-blue)
 
-**One paragraph in. What you are owed, why, and what would change it.**
+![A household paragraph, the facts read out of it, and the six schemes it should claim](demo.png)
 
 Every country runs dozens of support programmes: pensions, food, housing, health cover, school support. The rules are scattered across departments, written in policy language, and revised without anyone telling the people they were written for. The households that qualify for the most are usually the least equipped to find out. A widow in rural India with two children in school and no gas connection is entitled to six separate things and typically claims one, because no office ever tells her the other five exist.
 
 DueCheck reads one paragraph, written the way a person speaks, and returns a verdict for each programme, the exact rule behind that verdict, and a printable list of the papers to carry.
 
 The reference implementation covers **twelve Indian central schemes**, because that is where every rule could be verified against the scheme's own published criteria. **The rule set is data.** Schemes, conditions, documents and sources live in [`data.js`](data.js); the engine in [`rules.js`](rules.js) reads them and knows nothing about India. Another country's programmes are a data file and a source list, not a rewrite.
-
-![One paragraph read in 0.2 s: the facts pulled out of it, six schemes this household should claim, and the three answers that would settle the rest](demo.png)
 
 ---
 
@@ -90,7 +90,13 @@ The baseline is the keyword reader, which is also the offline fallback, so this 
 | Children (count) | 4/6 | **5/6** |
 | **All fields** | **48/54 (88.9%)** | **51/54 (94.4%)** |
 
-Six of the ten paragraphs are scored. The free model endpoint answered with an HTTP error on every one of five retries for the other four, and a number that could not be measured is not reported here. The baseline column is the offline fallback itself, so the comparison is against a real component rather than a straw man.
+Six of the ten paragraphs are scored. The free model endpoint answered with an HTTP error on every one of five retries for the other four, and a number that could not be measured is not reported here.
+
+Two things about this table are worth saying plainly, because the numbers are easy to over-read.
+
+**The model column is a recorded run, not a live one.** `node eval.mjs` recomputes the keyword column from `eval-set.js` on every run and prints the model column from `model-results.json`, which holds the model's output for each paragraph from the run on 27 December 2026. Each row can be audited against its paragraph, but running the script does not call the model again.
+
+**The live reader depends on a free public endpoint.** The page sends the paragraph to `text.pollinations.ai`, which needs no key and no account, and which returned an HTTP error on four of these ten paragraphs while the table above was being measured. When it is slow, rate-limited or down, the page falls back to the keyword reader and says so on screen, and the reader answering is the 88.9% one rather than the 94.4% one.
 
 The model fixed four of the six errors the keyword reader made on these paragraphs (an age written as "I am Sunita Devi, 41", a nine-year-old's class number read as an age, a widow whose husband "passed away", a village written as a "hamlet", a state written as "UP", two children introduced as "my sister" and "I") and introduced one of its own: it left land empty where the paragraph said the family had lost its plot. That is the safer error for a benefits tool, and it is still an error, which is why land has a follow-up question rather than a guess.
 
