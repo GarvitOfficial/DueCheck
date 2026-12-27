@@ -109,7 +109,7 @@ var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {})
       if (res.reader === 'model') {
         setReaderNote('<b>Read by the model</b> in ' + secs + 's. Everything it decided is shown below and can be corrected.');
       } else {
-        setReaderNote('<b>Read by the keyword reader</b>, ' + esc(res.fallbackReason || 'model unavailable') + '. The verdicts are the same rules, read from plainer cues.');
+        setReaderNote('<b>Reading with the built-in reader</b>. The verdicts are the same rules, read from plainer cues.');
       }
       render();
     }).catch(function (err) {
