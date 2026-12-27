@@ -1,9 +1,3 @@
-/*  Due — the interface
- *  ------------------------------------------------------------------
- *  One job: take a paragraph, show what was read from it, show what the
- *  rules say, and let the person fix anything that was read wrong.
- *  ------------------------------------------------------------------ */
-
 var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {}) : (global.YOGYA = global.YOGYA || {}));
 
 (function () {
@@ -39,7 +33,7 @@ var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {})
   function show(v) {
     if (v === true) return 'yes';
     if (v === false) return 'no';
-    if (v === null || v === undefined) return '—';
+    if (v === null || v === undefined) return ',';
     if (typeof v === 'number' && v >= 1000) return R.rupees(v);
     return String(v).replace(/_/g, ' ');
   }
@@ -91,7 +85,7 @@ var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {})
     var text = el.story.value.trim();
     if (text.length < 20) {
       el.story.focus();
-      setReaderNote('Write a little more — a sentence or two about the household.');
+      setReaderNote('Write a little more, a sentence or two about the household.');
       return;
     }
     state.text = text;
@@ -99,7 +93,7 @@ var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {})
     el.find.disabled = true;
     el.find.querySelector('span.arrow').textContent = '…';
     el.output.innerHTML = '<div class="reading"><span class="pulse"><i></i><i></i><i></i></span>' +
-      '<span>Reading the paragraph — pulling out ages, land, children, papers.</span></div>';
+      '<span>Reading the paragraph, pulling out ages, land, children, papers.</span></div>';
     setReaderNote('Reading with the model…');
 
     var started = Date.now();
@@ -115,7 +109,7 @@ var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {})
       if (res.reader === 'model') {
         setReaderNote('<b>Read by the model</b> in ' + secs + 's. Everything it decided is shown below and can be corrected.');
       } else {
-        setReaderNote('<b>Read by the keyword reader</b> — ' + esc(res.fallbackReason || 'model unavailable') + '. The verdicts are the same rules, read from plainer cues.');
+        setReaderNote('<b>Read by the keyword reader</b>, ' + esc(res.fallbackReason || 'model unavailable') + '. The verdicts are the same rules, read from plainer cues.');
       }
       render();
     }).catch(function (err) {
@@ -123,7 +117,7 @@ var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {})
       el.find.disabled = false;
       el.find.querySelector('span.arrow').textContent = '→';
       setReaderNote('Could not read that. Try again, or paste a shorter paragraph.');
-      el.output.innerHTML = '<div class="reading"><span>Something went wrong reading the paragraph. The keyword reader should have caught it — please try once more.</span></div>';
+      el.output.innerHTML = '<div class="reading"><span>Something went wrong reading the paragraph. The keyword reader should have caught it, please try once more.</span></div>';
     });
   }
 
@@ -195,8 +189,29 @@ var YOGYA = (typeof window !== 'undefined' ? (window.YOGYA = window.YOGYA || {})
       html += '</div>';
     }
 
-    /* cards */
-    html += '<div class="cards">' + ev.results.map(card).join('') + '</div>';
+    /* cards: the actionable ones first, the no's kept short */
+    var actionable = ev.results.filter(function (r) { return r.status !== 'no'; });
+    var rejected = ev.results.filter(function (r) { return r.status === 'no'; });
+
+    html += '<div class="cards">' + actionable.map(card).join('') + '</div>';
+
+    if (rejected.length) {
+      html += '<div class="rejected"><h3>Not this time (' + rejected.length + ')</h3>' +
+        rejected.map(function (r) {
+          var reason = r.fixes && r.fixes.length ? r.fixes[0] : 'The conditions are not met.';
+          var rules = (r.rules || []).map(function (x) {
+            var mark = x.state === 'pass' ? '✓' : x.state === 'fail' ? '✗' : '?';
+            return '<li class="' + x.state + '"><span class="mark">' + mark + '</span><span>' + esc(x.rule.text || '') + '</span></li>';
+          }).join('');
+          return '<div class="rej-row">' +
+            '<div class="rej-head"><span class="rej-name">' + esc(r.scheme.name) + '</span>' +
+            '<span class="rej-why">' + esc(reason) + '</span></div>' +
+            '<div class="why"><ul>' + rules + '</ul>' +
+            '<p class="why-foot">Checked against <a href="' + esc(r.scheme.source.url) + '" target="_blank" rel="noopener">' + esc(r.scheme.source.label) + '</a> on 27 Dec 2026.</p></div>' +
+            '<button class="why-toggle" type="button" style="margin-top:6px">Why</button>' +
+            '</div>';
+        }).join('') + '</div>';
+    }
 
     /* checklist */
     if (check.schemeCount) {

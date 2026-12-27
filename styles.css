@@ -1,4 +1,4 @@
-/*  Due — a benefits office that behaves like a person
+/*  DueCheck — a benefits office that behaves like a person
  *  Paper, ink, one marigold accent, and stamps. Nothing here is a
  *  component library; the page is set like a printed form because the
  *  thing it replaces is a printed form.
@@ -10,10 +10,11 @@
   --card: #FFFCF5;
   --ink: #171923;
   --ink-soft: #55596A;
-  --ink-faint: #8A8B93;
+  --ink-faint: #61646F;
   --rule: #D6CBB6;
   --rule-soft: #E4DAC8;
-  --marigold: #D97516;
+  --marigold: #B85E0C;
+  --marigold-ink: #8F4A05;
   --marigold-soft: #F6E3C8;
   --sindoor: #A8391E;
   --leaf: #16624A;
@@ -126,7 +127,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px) 80px
 
 #story {
   width: 100%;
-  min-height: 210px;
+  min-height: 190px;
+  max-height: 340px;
+  field-sizing: content;
   resize: vertical;
   padding: 4px 2px;
   border: 0;
@@ -204,6 +207,7 @@ button.primary[disabled] { opacity: .55; cursor: progress; }
   padding: 9px 12px; font-size: .85rem; color: #7A4308;
 }
 .summary-cash b { font-family: var(--serif); font-size: 1.06rem; }
+.summary-cash { border-color: #DFC08D; }
 .cash-sub { font-size: .76rem; color: #8A5A20; }
 
 .read-block { margin-bottom: 18px; }
@@ -273,7 +277,7 @@ button.primary[disabled] { opacity: .55; cursor: progress; }
 }
 [data-status="yes"] .stamp { color: var(--leaf); }
 [data-status="likely"] .stamp { color: var(--indigo); }
-[data-status="need_more"] .stamp { color: var(--marigold); }
+[data-status="need_more"] .stamp { color: var(--marigold-ink); }
 [data-status="no"] .stamp { color: var(--ink-faint); }
 [data-status="have"] .stamp { color: var(--leaf); }
 
@@ -324,6 +328,53 @@ button.primary[disabled] { opacity: .55; cursor: progress; }
   border: 1.2px solid var(--ink-soft); border-radius: 2px;
 }
 
+
+/* ------------------------------- how it works --------------------- */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+.steps li { padding: 20px 22px 22px 0; border-right: 1px solid var(--rule-soft); }
+.steps li:last-child { border-right: 0; padding-right: 0; }
+.steps li + li { padding-left: 22px; }
+.step-n { font-family: var(--serif); font-size: .8rem; letter-spacing: .12em; color: var(--marigold-ink); display: block; margin-bottom: 10px; }
+.steps h3 { font-family: var(--serif); font-size: 1.14rem; font-weight: 600; margin: 0 0 8px; letter-spacing: -.01em; }
+.steps p { font-size: .87rem; color: var(--ink-soft); margin: 0; }
+.step-art { margin-top: 12px !important; font-size: .76rem !important; color: var(--ink-soft); background: #fff; border: 1px solid var(--rule); border-radius: 5px; padding: 7px 9px; }
+.art-key { display: inline-block; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); margin-right: 6px; }
+.art-src { color: var(--ink-faint); font-style: italic; }
+.how-note { margin-top: 20px; font-size: .84rem; color: var(--ink-soft); border-left: 2px solid var(--marigold); padding-left: 14px; max-width: 76ch; }
+
+/* ------------------------------- evidence ------------------------- */
+.evidence { display: grid; grid-template-columns: 1.25fr 1fr; gap: 34px; align-items: start; }
+.ev-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.ev-table caption { text-align: left; font-size: .78rem; color: var(--ink-faint); padding-bottom: 8px; }
+.ev-table th, .ev-table td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--rule-soft); }
+.ev-table thead th { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-faint); border-bottom: 1px solid var(--rule); }
+.ev-table td.num { text-align: right; font-variant-numeric: tabular-nums; padding-right: 14px; }
+.ev-table tr.total td { border-top: 1px solid var(--rule); border-bottom: 0; font-weight: 600; padding-top: 10px; }
+.ev-table .better { color: var(--leaf); }
+.ev-note { margin-top: 12px; font-size: .76rem; color: var(--ink-faint); max-width: 52ch; }
+.ev-side h3 { font-family: var(--serif); font-size: 1rem; margin: 0 0 6px; font-weight: 600; }
+.ev-side p { font-size: .84rem; color: var(--ink-soft); margin: 0 0 12px; }
+.ev-side ul { margin: 0; padding-left: 16px; font-size: .84rem; color: var(--ink-soft); }
+.ev-side li { margin-bottom: 5px; }
+
+@media (max-width: 900px) {
+  .steps { grid-template-columns: 1fr; }
+  .steps li { border-right: 0; border-bottom: 1px solid var(--rule-soft); padding: 18px 0; }
+  .steps li + li { padding-left: 0; }
+  .evidence { grid-template-columns: 1fr; gap: 22px; }
+}
+
+
+/* the verdicts that are a no, kept short so the page stays about what to do */
+.rejected { margin-top: 20px; border-top: 1px dashed var(--rule); padding-top: 14px; }
+.rejected h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-faint); margin: 0 0 10px; font-weight: 600; }
+.rej-row { display: grid; grid-template-columns: 1fr; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--rule-soft); }
+.rej-row:last-child { border-bottom: 0; }
+.rej-head { display: flex; align-items: baseline; gap: 10px; }
+.rej-name { font-family: var(--serif); font-size: .95rem; font-weight: 600; }
+.rej-why { font-size: .82rem; color: var(--ink-soft); }
+.rej-row .why { margin-top: 6px; }
+
 /* ------------------------------- bands ---------------------------- */
 .band { margin-top: clamp(52px, 8vw, 84px); }
 .band-title { font-family: var(--serif); font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 600; letter-spacing: -.02em; margin: 0 0 8px; }
@@ -353,6 +404,20 @@ button.primary[disabled] { opacity: .55; cursor: progress; }
 .colophon-links { margin-left: auto; display: flex; gap: 18px; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+
+
+/* states */
+a:focus-visible, button:focus-visible, .chip:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+button.primary:focus-visible { outline-color: var(--marigold); outline-offset: 3px; }
+button:disabled { opacity: .6; cursor: progress; }
+button.primary:disabled:hover { background: var(--ink); }
+.chip:active, button:active, .ask-btns button:active { transform: translateY(1px); }
+.why-toggle:focus-visible { outline-offset: 3px; }
 
 /* ------------------------------- print ---------------------------- */
 @media print {
