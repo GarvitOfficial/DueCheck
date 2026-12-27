@@ -1,5 +1,12 @@
 # DueCheck
 
+**[Live demo](https://garvitbhardwaj.dev/DueCheck/)** · [Devpost](https://devpost.com/software/duecheck)
+
+[![live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://garvitbhardwaj.dev/DueCheck/)
+![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+![build](https://img.shields.io/badge/build-none-brightgreen)
+![licence](https://img.shields.io/badge/licence-MIT-blue)
+
 **One paragraph in. What you are owed, why, and what would change it.**
 
 Every country runs dozens of support programmes: pensions, food, housing, health cover, school support. The rules are scattered across departments, written in policy language, and revised without anyone telling the people they were written for. The households that qualify for the most are usually the least equipped to find out. A widow in rural India with two children in school and no gas connection is entitled to six separate things and typically claims one, because no office ever tells her the other five exist.
@@ -8,9 +15,7 @@ DueCheck reads one paragraph, written the way a person speaks, and returns a ver
 
 The reference implementation covers **twelve Indian central schemes**, because that is where every rule could be verified against the scheme's own published criteria. **The rule set is data.** Schemes, conditions, documents and sources live in [`data.js`](data.js); the engine in [`rules.js`](rules.js) reads them and knows nothing about India. Another country's programmes are a data file and a source list, not a rewrite.
 
-**[Live demo](https://garvitbhardwaj.dev/DueCheck/)** · [Demo video](https://youtu.be/TODO) · [Devpost](https://devpost.com/software/TODO)
-
-![DueCheck reading one paragraph and returning verdicts](shot-results.png)
+![One paragraph read in 0.2 s: the facts pulled out of it, six schemes this household should claim, and the three answers that would settle the rest](demo.png)
 
 ---
 
@@ -150,6 +155,10 @@ git clone https://github.com/GarvitOfficial/DueCheck
 cd DueCheck
 open index.html        # or: python3 -m http.server 8000
 ```
+
+## Tech stack
+
+Static HTML, CSS and ES modules: no framework, no build step, no server, no dependencies. The rule engine in `rules.js` is pure functions over the data in `data.js`. The reader has two paths, a language model endpoint called from the page and a keyword reader that runs in the browser when the endpoint is slow or offline.
 
 ## Repository map
 
